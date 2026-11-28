@@ -256,6 +256,14 @@ export const EXPERIMENTS = [
       "On Spotify 1.2.x, drops the Now Playing cover and canvas selectors that only Spotify 1.3.x needs, which made every style update in the side panel slower. Takes effect after Spotify restarts. Disable to keep loading them.",
     default: true,
   },
+  {
+    id: "hiResCoverBackground",
+    category: "background",
+    label: "Sharper Cover Background",
+    description:
+      "The Cover Art background loads the 1500px cover instead of the 640px one when Spotify has it. Turn off to always use the 640px cover.",
+    default: true,
+  },
 ] as const satisfies readonly Experiment[];
 
 /** A registry entry, narrowed to its literal `id`. */

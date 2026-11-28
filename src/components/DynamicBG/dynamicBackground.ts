@@ -290,6 +290,16 @@ const styleForKey = (key: string): BackgroundStyle =>
 const toImageUrl = (uri: string) =>
   uri.startsWith("spotify:image:") ? uri.replace("spotify:image:", "https://i.scdn.co/image/") : uri;
 
+// The player's "large" album cover is 640px, which goes soft stretched across a whole page.
+// The image CDN serves the same cover at 1500px under another size prefix for most albums;
+// when it doesn't, the caller falls back to the 640px one.
+const COVER_640_PREFIX = "spotify:image:ab67616d0000b273";
+const COVER_1500_PREFIX = "ab67616d000082c1";
+const hiResCoverUrl = (uri: string) =>
+  uri.startsWith(COVER_640_PREFIX)
+    ? `https://i.scdn.co/image/${COVER_1500_PREFIX}${uri.slice(COVER_640_PREFIX.length)}`
+    : null;
+
 function snapshotTrack(host: HTMLElement, key: string, style: BackgroundStyle): TrackSnapshot {
   const coverUri = SpotifyPlayer.GetCover("large") ?? "";
   const trackUri = SpotifyPlayer.GetUri();
@@ -639,9 +649,12 @@ async function applyImageBackground(host: HTMLElement, track: TrackSnapshot, sty
   }
 
   const url = toImageUrl(imageUri);
+  const hiRes = isExperimentEnabled("hiResCoverBackground") ? hiResCoverUrl(imageUri) : null;
   const src = imageUri.startsWith("spotify:local")
     ? url
-    : ((await BlobURLMaker(url).catch(() => null)) ?? url);
+    : ((hiRes && (await BlobURLMaker(hiRes).catch(() => null))) ??
+      (await BlobURLMaker(url).catch(() => null)) ??
+      url);
   // Decoded before it goes in, so the transition starts on a painted image.
   const preload = new Image();
   preload.src = src;
