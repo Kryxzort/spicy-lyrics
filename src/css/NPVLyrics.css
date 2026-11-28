@@ -55,9 +55,9 @@
   height: 38px;
   border: 0;
   border-radius: var(--radius-pill);
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  /* Block, not flex: the icon is centred with margins below. A flex item can't be a
+     relayout boundary in Blink, so with flex the icon's containment did nothing. */
+  display: block;
   cursor: pointer;
   padding: 0;
   color: var(--color-text-primary);
@@ -81,12 +81,14 @@
 }
 
 /* The expand/maximize arrows nudge on hover by moving SVG paths, which needs layout every
-   animation frame. The icons are fixed 18px boxes, so contain them: the relayout stays
-   inside the icon instead of reaching the panel. */
+   animation frame. The icons are fixed 18px boxes in a 38px button: centre them with
+   margins and contain them, so that relayout stays inside the icon instead of reaching
+   the panel. */
 #SpicyLyricsNPVCard .CardControl > :is(svg, .SL_IconStack) {
   contain: strict;
   width: 18px;
   height: 18px;
+  margin: 10px auto;
 }
 
 #SpicyLyricsNPVCard .CardControl:hover {
