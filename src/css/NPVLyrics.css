@@ -17,6 +17,17 @@
   max-height: 350px;
 }
 
+/* Spotify's Canvas is absolutely positioned and reaches below the cover, over the top of
+   the card. Spotify's own sections sit above it with z-index, but the card doesn't, so between
+   the header buttons (and between lyric lines) the pointer lands on the video: every move
+   across the controls left the card and came back, flipping :hover up the whole panel and
+   re-matching every :has() on the way to <body>. While the pointer is in the card, the Canvas
+   stops taking it, so hit-testing falls through to the card. Paint order is unchanged. */
+.Root__right-sidebar:has(#SpicyLyricsNPVCard:hover) .main-nowPlayingView-canvasVisualEnhancement,
+.Root__right-sidebar:has(#SpicyLyricsNPVCard:hover) [data-canvas-surface] {
+  pointer-events: none;
+}
+
 #SpicyLyricsNPVCard .CardHeader {
   display: flex;
   align-items: center;
@@ -60,6 +71,22 @@
   transition:
     scale 0.28s cubic-bezier(0.34, 1.56, 0.64, 1),
     background 0.3s var(--ease-standard);
+}
+
+/* Rest at an identity scale rather than none. Going from none to a scale creates a paint
+   layer, which Blink handles with a full relayout of the panel (~70 ms with the lyrics in
+   it) on every hover in and out; 1 -> 1.05 is a plain transform update. Same pixels. */
+#SpicyLyricsNPVCard .CardControl {
+  scale: 1;
+}
+
+/* The expand/maximize arrows nudge on hover by moving SVG paths, which needs layout every
+   animation frame. The icons are fixed 18px boxes, so contain them: the relayout stays
+   inside the icon instead of reaching the panel. */
+#SpicyLyricsNPVCard .CardControl > :is(svg, .SL_IconStack) {
+  contain: strict;
+  width: 18px;
+  height: 18px;
 }
 
 #SpicyLyricsNPVCard .CardControl:hover {
