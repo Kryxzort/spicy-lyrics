@@ -240,6 +240,22 @@ export const EXPERIMENTS = [
     default: true,
     pageClass: "Exp_GroupedViewControls",
   },
+  {
+    id: "npvScrollbarGuard",
+    category: "lyrics",
+    label: "Smooth Side Panel Card",
+    description:
+      "Stops the Now Playing panel's scrollbar from re-measuring the whole panel on every lyrics frame, which made the side panel card stutter. Takes effect the next time the card appears. Disable to let the scrollbar react to every lyrics change again.",
+    default: true,
+  },
+  {
+    id: "trimNpvFallbacks",
+    category: "lyrics",
+    label: "Lighter Side Panel Styles",
+    description:
+      "On Spotify 1.2.x, drops the Now Playing cover and canvas selectors that only Spotify 1.3.x needs, which made every style update in the side panel slower. Takes effect after Spotify restarts. Disable to keep loading them.",
+    default: true,
+  },
 ] as const satisfies readonly Experiment[];
 
 /** A registry entry, narrowed to its literal `id`. */

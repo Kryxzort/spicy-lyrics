@@ -69,6 +69,7 @@ import { GetNPVCardElement, GetNPVElement, GetNPVObserverRoot, initNPVLyrics } f
 import ReactDOM from "react-dom/client";
 import { runThemeMatcher } from "./utils/themeMatcher.ts";
 import { guardSpicetifyScrollingFix } from "./utils/scrollFixGuard.ts";
+import { trimNpvFallbacks } from "./utils/trimNpvFallbacks.ts";
 import "./utils/settings.ts";
 import SLToaster from "./components/ReactComponents/SLToaster.tsx";
 import { registerSettingsMenu } from "./utils/settings.ts";
@@ -99,6 +100,7 @@ async function main() {
   await Platform.OnSpotifyReady;
 
   guardSpicetifyScrollingFix();
+  if (isExperimentEnabled("trimNpvFallbacks")) trimNpvFallbacks();
 
   if (needsMigration()) {
     showMigrationModal();

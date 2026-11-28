@@ -21,6 +21,8 @@ import {
 } from "../../utils/stores.ts";
 import { SpotifyPlayer } from "../Global/SpotifyPlayer.ts";
 import Logger from "../../utils/Logger.ts";
+import { isExperimentEnabled } from "../../utils/experiments.ts";
+import { guardNpvScrollbar } from "../../utils/NpvScrollbarGuard.ts";
 
 const cardLogger = new Logger("NPV Lyrics");
 
@@ -459,6 +461,7 @@ function renderCardShell(npv: HTMLElement): boolean {
   cardEl = el;
   cardMaid.Give(cardEl);
   markStretchHosts(npv);
+  if (isExperimentEnabled("npvScrollbarGuard")) cardMaid.Give(guardNpvScrollbar(el));
   cardMaid.Give(() => {
     for (const host of stretchHosts) host.classList.remove("SpicyLyrics_NPVStretch");
     stretchHosts = [];
