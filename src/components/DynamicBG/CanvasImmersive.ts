@@ -1,7 +1,7 @@
 import "../../css/CanvasImmersive.css";
 import { $backgroundStyle, $motionArtworkOnStage, $motionArtworkPriority, $motionArtwork } from "../../utils/stores.ts";
 import { isExperimentEnabled, onExperimentChange } from "../../utils/experiments.ts";
-import { onAnimationFrame } from "../../utils/AnimationFrameLoop.ts";
+import { keepFramesWhile, onAnimationFrame } from "../../utils/AnimationFrameLoop.ts";
 import Logger from "../../utils/Logger.ts";
 import { getRemoteConfig } from "../../utils/remoteConfig.ts";
 import Global from "../Global/Global.ts";
@@ -745,6 +745,9 @@ async function Refresh(isRetry = false) {
     if (mount === m && m.layers[m.current] !== previous) releaseLayer(previous);
   }, FADE_MS);
 }
+
+// The ambient copy of the video is drawn on the shared loop.
+keepFramesWhile(() => !!mount && active);
 
 // The backdrop is the current canvas frame drawn into a tiny canvas and blurred there, so the
 // blur costs a few thousand pixels instead of a full-screen filter. CSS scales it up.

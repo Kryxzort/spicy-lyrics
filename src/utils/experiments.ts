@@ -264,6 +264,14 @@ export const EXPERIMENTS = [
       "The Cover Art background loads the 1500px cover instead of the 640px one when Spotify has it. Turn off to always use the 640px cover.",
     default: true,
   },
+  {
+    id: "idleFrameLoop",
+    category: "lyrics",
+    label: "Sleep While Paused",
+    description:
+      "With the music paused and nothing on screen moving, the lyrics stop redrawing on every display refresh and check in a few times a second instead, waking at once on any change, input or play. Animated backgrounds keep it awake. Turn off to redraw every frame regardless.",
+    default: true,
+  },
 ] as const satisfies readonly Experiment[];
 
 /** A registry entry, narrowed to its literal `id`. */

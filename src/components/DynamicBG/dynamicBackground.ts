@@ -14,7 +14,7 @@ import Kawarp, { type KawarpOptions } from "@kawarp/core";
 import { BackgroundAnimationController, type AudioAnalysisData } from "./BackgroundAnimationController.ts";
 import { getDynamicAudioAnalysis } from "../../utils/audioAnalysis.ts";
 import Logger from "../../utils/Logger.ts";
-import { onAnimationFrame } from "../../utils/AnimationFrameLoop.ts";
+import { keepFramesWhile, onAnimationFrame } from "../../utils/AnimationFrameLoop.ts";
 import { MotionClock, TrackMotion } from "./BackgroundMotion.ts";
 
 const dynamicBgLogger = new Logger("Dynamic Background");
@@ -151,6 +151,15 @@ function setMotionTrack(uri: string, data: AudioAnalysisData | null) {
   if (motionTrack?.uri === uri && (motionTrack.model !== null || !data)) return;
   motionTrack = { uri, model: data ? new TrackMotion(data) : null };
 }
+
+// A running Kawarp animates on its own clock without touching the page.
+keepFramesWhile(() => {
+  let rendering = false;
+  KawarpMap.forEach((kawarp, key) => {
+    if (runningKawarps.has(kawarp) && !suspendedKawarpKeys.has(key)) rendering = true;
+  });
+  return rendering;
+});
 
 onAnimationFrame((timestamp) => {
   if (KawarpMap.size === 0) return;
